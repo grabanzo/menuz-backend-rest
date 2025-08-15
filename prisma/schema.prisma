@@ -1,0 +1,140 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ENUMS para tipificar datos
+enum DayOfWeek {
+  MONDAY
+  TUESDAY
+  WEDNESDAY
+  THURSDAY
+  FRIDAY
+  SATURDAY
+  SUNDAY
+}
+
+enum MealType {
+  BREAKFAST
+  LUNCH
+  DINNER
+}
+
+// MODELOS PRINCIPALES
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  password     String
+  name         String?
+  isActive     Boolean   @default(true)
+  lastLoginAt  DateTime?
+  refreshToken String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  // Relación con grupo
+  group   Group?  @relation(fields: [groupId], references: [id])
+  groupId String?
+
+  @@map("users")
+}
+
+model Group {
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relaciones
+  users       User[]
+  recipes     Recipe[]
+  weeklyMenus WeeklyMenu[]
+
+  @@map("groups")
+}
+
+model Recipe {
+  id           String @id @default(cuid())
+  name         String
+  description  String?
+  instructions String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  // Relación con grupo propietario
+  group   Group  @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  groupId String
+
+  // Ingredientes como JSON para flexibilidad
+  // Estructura: [{"name": "Tomate", "quantity": "2", "unit": "piezas"}, ...]
+  ingredients Json
+
+  // Relación con comidas del menú
+  meals Meal[]
+
+  @@map("recipes")
+}
+
+model WeeklyMenu {
+  id          String   @id @default(cuid())
+  name        String   // ej: "Menú semana del 15 al 21 de enero"
+  startDate   DateTime // primer día de la semana del menú
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relación con grupo
+  group   Group  @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  groupId String
+
+  // Días del menú semanal
+  days DayMenu[]
+
+  @@map("weekly_menus")
+}
+
+model DayMenu {
+  id        String    @id @default(cuid())
+  dayOfWeek DayOfWeek
+  date      DateTime  // fecha específica del día
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  // Relación con menú semanal
+  weeklyMenu   WeeklyMenu @relation(fields: [weeklyMenuId], references: [id], onDelete: Cascade)
+  weeklyMenuId String
+
+  // Comidas del día
+  meals Meal[]
+
+  // Un día por menú semanal
+  @@unique([weeklyMenuId, dayOfWeek])
+  @@map("day_menus")
+}
+
+model Meal {
+  id        String   @id @default(cuid())
+  mealType  MealType
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relación con día del menú
+  dayMenu   DayMenu @relation(fields: [dayMenuId], references: [id], onDelete: Cascade)
+  dayMenuId String
+
+  // Relación con receta
+  recipe   Recipe? @relation(fields: [recipeId], references: [id])
+  recipeId String?
+
+  // Notas específicas para esta comida (ej: "Servir con ensalada")
+  notes String?
+
+  // Una comida por día y tipo
+  @@unique([dayMenuId, mealType])
+  @@map("meals")
+}

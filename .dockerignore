@@ -1,0 +1,59 @@
+# Directorios de dependencias
+node_modules/
+npm-debug.log*
+
+# Archivos de desarrollo
+.env*
+*.log
+
+# Base de datos de desarrollo
+*.db
+*.db-journal
+dev.db*
+test.db*
+
+# Directorios de compilación y temporales
+dist/
+build/
+.nyc_output/
+coverage/
+.tmp/
+
+# Archivos de control de versión
+.git/
+.gitignore
+.gitattributes
+
+# Archivos de IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Archivos de sistema operativo
+.DS_Store
+Thumbs.db
+
+# Documentación y ejemplos
+README.md
+docs/
+examples/
+
+# Tests
+**/*.test.ts
+**/*.spec.ts
+src/tests/
+
+# Archivos de configuración local
+jest.config.*
+.eslintrc.*
+tsconfig.json
+
+# Docker
+Dockerfile*
+docker-compose*
+.dockerignore
+
+# Prisma
+prisma/migrations/
